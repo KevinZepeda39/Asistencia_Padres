@@ -1,0 +1,300 @@
+@model WebApplication1.Models.Padre
+
+@{
+    ViewData["Title"] = "Detalles del Padre";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom animate-slideInDown">
+    <h1 class="h2 gradient-text"><i class="fas fa-user icon-animated"></i> Detalles del Padre</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary btn-enhanced">
+                <i class="fas fa-arrow-left icon-bounce"></i> Volver a la Lista
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.IdPadre" class="btn btn-warning btn-enhanced">
+                <i class="fas fa-edit icon-bounce"></i> Editar
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card-enhanced animate-fadeInUp">
+            <div class="card-enhanced-header">
+                <h5 class="card-enhanced-title"><i class="fas fa-user icon-animated"></i> Información Personal</h5>
+            </div>
+            <div class="card-enhanced-body">
+                <div class="row">
+                    <div class="col-md-6 animate-fadeInLeft delay-1">
+                        <dl class="row">
+                            <dt class="col-sm-4">
+                                <i class="fas fa-user me-1 text-primary"></i>Nombre Completo:
+                            </dt>
+                            <dd class="col-sm-8">
+                                <strong class="text-gradient">@Model.NombreCompleto</strong>
+                            </dd>
+                            
+                            <dt class="col-sm-4">
+                                <i class="fas fa-id-card me-1 text-primary"></i>DUI:
+                            </dt>
+                            <dd class="col-sm-8">@(Model.DUI ?? "No especificado")</dd>
+                            
+                            <dt class="col-sm-4">
+                                <i class="fas fa-file-alt me-1 text-primary"></i>Documento:
+                            </dt>
+                            <dd class="col-sm-8">@(Model.DocumentoIdentidad ?? "No especificado")</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6 animate-fadeInRight delay-2">
+                        <dl class="row">
+                            <dt class="col-sm-4">
+                                <i class="fas fa-phone me-1 text-primary"></i>Teléfono:
+                            </dt>
+                            <dd class="col-sm-8">@(Model.Telefono ?? "No especificado")</dd>
+                            
+                            <dt class="col-sm-4">
+                                <i class="fas fa-envelope me-1 text-primary"></i>Correo:
+                            </dt>
+                            <dd class="col-sm-8">@(Model.Correo ?? "No especificado")</dd>
+                            
+                            <dt class="col-sm-4">
+                                <i class="fas fa-calendar-plus me-1 text-primary"></i>Fecha Registro:
+                            </dt>
+                            <dd class="col-sm-8">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card-enhanced animate-fadeInUp delay-3">
+            <div class="card-enhanced-header" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                <h5 class="card-enhanced-title"><i class="fas fa-child icon-animated"></i> Hijos Asignados</h5>
+            </div>
+            <div class="card-enhanced-body">
+                @if (Model.RelPadreAlumnos != null && Model.RelPadreAlumnos.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var relacion in Model.RelPadreAlumnos.Where(r => r.Estado))
+                        {
+                            <div class="list-group-item px-0 animate-fadeInUp">
+                                <div class="d-flex w-100 justify-content-between align-items-start">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle me-2" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                            <i class="fas fa-child"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1 text-gradient">@relacion.Alumno.NombreCompleto</h6>
+                                            <small class="text-muted">
+                                                <i class="fas fa-id-card me-1"></i> @relacion.Alumno.Carnet
+                                                @if (relacion.Alumno.NivelActual != null)
+                                                {
+                                                    <br><i class="fas fa-graduation-cap me-1"></i> @(relacion.Alumno.NivelActual.NombreNivel + " - " + relacion.Alumno.NivelActual.Seccion)
+                                                }
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <span class="badge badge-primary-enhanced badge-animated">
+                                        <i class="fas fa-heart me-1"></i>@relacion.TipoRelacion
+                                    </span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4 animate-fadeInUp">
+                        <div class="empty-state">
+                            <i class="fas fa-child fa-3x text-muted mb-3 floating-effect"></i>
+                            <h6 class="text-muted mb-2">No tiene hijos asignados</h6>
+                            <p class="text-muted mb-3">Asigna hijos para gestionar sus asistencias</p>
+                            <a asp-controller="Relaciones" asp-action="Create" class="btn btn-primary btn-enhanced">
+                                <i class="fas fa-plus icon-bounce"></i> Asignar Hijo
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.RelPadreAlumnos != null && Model.RelPadreAlumnos.Any())
+{
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card-enhanced animate-fadeInUp delay-4">
+                <div class="card-enhanced-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="card-enhanced-title"><i class="fas fa-clipboard-check icon-animated"></i> Historial de Asistencias</h5>
+                </div>
+                <div class="card-enhanced-body">
+                    @if (Model.Asistencias != null && Model.Asistencias.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-enhanced table-animated">
+                                <thead>
+                                    <tr>
+                                        <th><i class="fas fa-calendar-check"></i> Evento</th>
+                                        <th><i class="fas fa-calendar-day"></i> Fecha</th>
+                                        <th><i class="fas fa-child"></i> Alumno</th>
+                                        <th><i class="fas fa-info-circle"></i> Estado</th>
+                                        <th><i class="fas fa-comment"></i> Observaciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var asistencia in Model.Asistencias.OrderByDescending(a => a.FechaRegistro).Take(10))
+                                    {
+                                        <tr class="animate-fadeInUp">
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-circle me-2" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                                        <i class="fas fa-calendar-check"></i>
+                                                    </div>
+                                                    <strong class="text-gradient">@asistencia.Evento.NombreEvento</strong>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="text-muted">
+                                                    <i class="fas fa-calendar-day me-1"></i>
+                                                    @asistencia.Evento.Fecha.ToString("dd/MM/yyyy")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-circle me-2" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                                                        <i class="fas fa-child"></i>
+                                                    </div>
+                                                    <span class="text-gradient">@asistencia.Alumno.NombreCompleto</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @switch (asistencia.Estado)
+                                                {
+                                                    case "Presente":
+                                                        <span class="badge badge-success-enhanced badge-animated">
+                                                            <i class="fas fa-check me-1"></i>@asistencia.Estado
+                                                        </span>
+                                                        break;
+                                                    case "Ausente":
+                                                        <span class="badge badge-danger-enhanced badge-animated">
+                                                            <i class="fas fa-times me-1"></i>@asistencia.Estado
+                                                        </span>
+                                                        break;
+                                                    case "Justificado":
+                                                        <span class="badge badge-warning-enhanced badge-animated">
+                                                            <i class="fas fa-exclamation-triangle me-1"></i>@asistencia.Estado
+                                                        </span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge badge-info-enhanced badge-animated">
+                                                            <i class="fas fa-question me-1"></i>@asistencia.Estado
+                                                        </span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="text-muted">
+                                                    <i class="fas fa-comment me-1"></i>
+                                                    @(asistencia.Observaciones ?? "Sin observaciones")
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (Model.Asistencias.Count() > 10)
+                        {
+                            <div class="text-center mt-4 animate-fadeInUp">
+                                <a asp-controller="Asistencias" asp-action="Index" class="btn btn-primary btn-enhanced">
+                                    <i class="fas fa-list icon-bounce"></i> Ver Todas las Asistencias (@Model.Asistencias.Count())
+                                </a>
+                            </div>
+                        }
+                        
+                        <!-- Estadísticas rápidas -->
+                        <div class="row mt-4">
+                            <div class="col-md-3">
+                                <div class="dashboard-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-uppercase mb-1 opacity-75">
+                                                Presentes
+                                            </div>
+                                            <div class="h5 mb-0 font-weight-bold" data-counter="@Model.Asistencias.Count(a => a.Estado == "Presente")">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-check icon icon-bounce"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="dashboard-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-uppercase mb-1 opacity-75">
+                                                Ausentes
+                                            </div>
+                                            <div class="h5 mb-0 font-weight-bold" data-counter="@Model.Asistencias.Count(a => a.Estado == "Ausente")">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-times icon icon-bounce"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="dashboard-card" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-uppercase mb-1 opacity-75">
+                                                Justificados
+                                            </div>
+                                            <div class="h5 mb-0 font-weight-bold" data-counter="@Model.Asistencias.Count(a => a.Estado == "Justificado")">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-exclamation-triangle icon icon-bounce"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="dashboard-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-uppercase mb-1 opacity-75">
+                                                Total
+                                            </div>
+                                            <div class="h5 mb-0 font-weight-bold" data-counter="@Model.Asistencias.Count()">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-clipboard-check icon icon-bounce"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 animate-fadeInUp">
+                            <div class="empty-state">
+                                <i class="fas fa-clipboard-check fa-4x text-muted mb-4 floating-effect"></i>
+                                <h4 class="text-muted mb-3">No hay registros de asistencia</h4>
+                                <p class="text-muted mb-4">Este padre aún no tiene registros de asistencia en eventos</p>
+                                <a asp-controller="Asistencias" asp-action="Index" class="btn btn-primary btn-enhanced">
+                                    <i class="fas fa-clipboard-check icon-bounce"></i> Ver Todas las Asistencias
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

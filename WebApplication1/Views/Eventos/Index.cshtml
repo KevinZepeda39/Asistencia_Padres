@@ -1,0 +1,182 @@
+@model IEnumerable<WebApplication1.Models.Evento>
+
+@{
+    ViewData["Title"] = "Gestión de Eventos";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom animate-slideInDown">
+    <h1 class="h2 gradient-text"><i class="fas fa-calendar-alt icon-animated"></i> Gestión de Eventos</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Create" class="btn btn-primary btn-enhanced">
+                <i class="fas fa-plus icon-bounce"></i> Nuevo Evento
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card-enhanced animate-fadeInUp">
+    <div class="card-enhanced-header">
+        <h5 class="card-enhanced-title"><i class="fas fa-list icon-animated"></i> Lista de Eventos</h5>
+    </div>
+    <div class="card-enhanced-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-enhanced table-animated">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-calendar-check"></i> Evento</th>
+                            <th><i class="fas fa-calendar-day"></i> Fecha</th>
+                            <th><i class="fas fa-clock"></i> Hora</th>
+                            <th><i class="fas fa-map-marker-alt"></i> Lugar</th>
+                            <th><i class="fas fa-tag"></i> Tipo</th>
+                            <th><i class="fas fa-info-circle"></i> Estado</th>
+                            <th><i class="fas fa-users"></i> Asistencias</th>
+                            <th><i class="fas fa-cogs"></i> Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="animate-fadeInUp">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle me-2" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                            <i class="fas fa-calendar-check"></i>
+                                        </div>
+                                        <div>
+                                            <strong class="text-gradient">@item.NombreEvento</strong>
+                                            @if (!string.IsNullOrEmpty(item.Descripcion))
+                                            {
+                                                <br><small class="text-muted">@item.Descripcion</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <i class="fas fa-calendar-day me-1"></i>
+                                        @item.Fecha.ToString("dd/MM/yyyy")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.HoraInicio.HasValue)
+                                    {
+                                        <span class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            @item.HoraInicio.Value.ToString(@"hh\:mm")
+                                        </span>
+                                    }
+                                    @if (item.HoraFin.HasValue)
+                                    {
+                                        <text> - </text>@item.HoraFin.Value.ToString(@"hh\:mm")
+                                    }
+                                    @if (!item.HoraInicio.HasValue && !item.HoraFin.HasValue)
+                                    {
+                                        <span class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            Sin hora
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        @(item.Lugar ?? "Por definir")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-info-enhanced badge-animated">
+                                        <i class="fas fa-tag me-1"></i>
+                                        @item.TipoEvento
+                                    </span>
+                                </td>
+                                <td>
+                                    @switch (item.Estado)
+                                    {
+                                        case "Programado":
+                                            <span class="badge badge-primary-enhanced badge-animated">
+                                                <i class="fas fa-clock me-1"></i>
+                                                @item.Estado
+                                            </span>
+                                            break;
+                                        case "En Curso":
+                                            <span class="badge badge-success-enhanced badge-animated">
+                                                <i class="fas fa-play me-1"></i>
+                                                @item.Estado
+                                            </span>
+                                            break;
+                                        case "Finalizado":
+                                            <span class="badge badge-info-enhanced badge-animated">
+                                                <i class="fas fa-check me-1"></i>
+                                                @item.Estado
+                                            </span>
+                                            break;
+                                        case "Cancelado":
+                                            <span class="badge badge-danger-enhanced badge-animated">
+                                                <i class="fas fa-times me-1"></i>
+                                                @item.Estado
+                                            </span>
+                                            break;
+                                        default:
+                                            <span class="badge badge-warning-enhanced badge-animated">
+                                                <i class="fas fa-question me-1"></i>
+                                                @item.Estado
+                                            </span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Asistencias != null && item.Asistencias.Any())
+                                    {
+                                        <span class="badge badge-success-enhanced badge-animated">
+                                            <i class="fas fa-users me-1"></i>
+                                            @item.Asistencias.Count() registro(s)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-warning-enhanced badge-animated">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>
+                                            Sin asistencias
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@item.IdEvento" class="btn btn-sm btn-outline-primary btn-hover" title="Ver detalles">
+                                            <i class="fas fa-eye icon-animated"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.IdEvento" class="btn btn-sm btn-outline-warning btn-hover" title="Editar">
+                                            <i class="fas fa-edit icon-animated"></i>
+                                        </a>
+                                        <a asp-controller="Asistencias" asp-action="Registrar" asp-route-eventoId="@item.IdEvento" class="btn btn-sm btn-outline-success btn-hover" title="Registrar asistencias">
+                                            <i class="fas fa-clipboard-check icon-animated"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.IdEvento" class="btn btn-sm btn-outline-danger btn-hover" title="Eliminar">
+                                            <i class="fas fa-trash icon-animated"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 animate-fadeInUp">
+                <div class="empty-state">
+                    <i class="fas fa-calendar-times fa-4x text-muted mb-4 floating-effect"></i>
+                    <h4 class="text-muted mb-3">No hay eventos registrados</h4>
+                    <p class="text-muted mb-4">Comienza creando el primer evento del sistema</p>
+                    <a asp-action="Create" class="btn btn-primary btn-enhanced">
+                        <i class="fas fa-plus icon-bounce"></i> Crear Primer Evento
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

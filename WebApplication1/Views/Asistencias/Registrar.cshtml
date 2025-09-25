@@ -1,0 +1,237 @@
+@model List<WebApplication1.Controllers.RegistroAsistenciaViewModel>
+
+@{
+    ViewData["Title"] = "Registrar Asistencias";
+    var evento = ViewBag.Evento as WebApplication1.Models.Evento;
+    var registrosAsistencia = ViewBag.RegistrosAsistencia as List<WebApplication1.Controllers.RegistroAsistenciaViewModel>;
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-clipboard-check"></i> Registrar Asistencias</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-controller="Eventos" asp-action="Details" asp-route-id="@evento.IdEvento" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver al Evento
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (evento != null)
+{
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-calendar-alt"></i> Información del Evento</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong>Evento:</strong><br>
+                            @evento.NombreEvento
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Fecha:</strong><br>
+                            @evento.Fecha.ToString("dd/MM/yyyy")
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Lugar:</strong><br>
+                            @(evento.Lugar ?? "Por definir")
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Estado:</strong><br>
+                            @switch (evento.Estado)
+                            {
+                                case "Programado":
+                                    <span class="badge bg-primary">@evento.Estado</span>
+                                    break;
+                                case "En Curso":
+                                    <span class="badge bg-success">@evento.Estado</span>
+                                    break;
+                                case "Finalizado":
+                                    <span class="badge bg-info">@evento.Estado</span>
+                                    break;
+                                case "Cancelado":
+                                    <span class="badge bg-danger">@evento.Estado</span>
+                                    break;
+                                default:
+                                    <span class="badge bg-secondary">@evento.Estado</span>
+                                    break;
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<form asp-action="Registrar" method="post">
+    <input type="hidden" name="eventoId" value="@evento.IdEvento" />
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0"><i class="fas fa-list-check"></i> Registro de Asistencias</h5>
+        </div>
+        <div class="card-body">
+            @if (registrosAsistencia != null && registrosAsistencia.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Alumno</th>
+                                <th>Carnet</th>
+                                <th>Sección</th>
+                                <th>Padre/Tutor</th>
+                                <th>Tipo Relación</th>
+                                <th>Estado Asistencia</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < registrosAsistencia.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@registrosAsistencia[i].NombreAlumno</strong>
+                                        <input type="hidden" name="[@i].IdAlumno" value="@registrosAsistencia[i].IdAlumno" />
+                                    </td>
+                                    <td><span class="badge bg-primary">@registrosAsistencia[i].Carnet</span></td>
+                                    <td>@registrosAsistencia[i].Seccion</td>
+                                    <td>
+                                        @for (int j = 0; j < registrosAsistencia[i].Padres.Count; j++)
+                                        {
+                                            <div class="mb-2">
+                                                <strong>@registrosAsistencia[i].Padres[j].NombrePadre</strong>
+                                                <input type="hidden" name="[@i].Padres[@j].IdPadre" value="@registrosAsistencia[i].Padres[j].IdPadre" />
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        @foreach (var padre in registrosAsistencia[i].Padres)
+                                        {
+                                            <div class="mb-2">
+                                                <span class="badge bg-info">@padre.TipoRelacion</span>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        @for (int j = 0; j < registrosAsistencia[i].Padres.Count; j++)
+                                        {
+                                            <div class="mb-2">
+                                                <select name="[@i].Padres[@j].AsistenciaPadre" class="form-select form-select-sm">
+                                                    <option value="Presente" selected="@(registrosAsistencia[i].Padres[j].AsistenciaPadre == "Presente")">Presente</option>
+                                                    <option value="Ausente" selected="@(registrosAsistencia[i].Padres[j].AsistenciaPadre == "Ausente")">Ausente</option>
+                                                    <option value="Justificado" selected="@(registrosAsistencia[i].Padres[j].AsistenciaPadre == "Justificado")">Justificado</option>
+                                                </select>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        @for (int j = 0; j < registrosAsistencia[i].Padres.Count; j++)
+                                        {
+                                            <div class="mb-2">
+                                                <textarea name="[@i].Padres[@j].Observaciones" class="form-control form-control-sm" rows="2" placeholder="Observaciones">@registrosAsistencia[i].Padres[j].Observaciones</textarea>
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-controller="Eventos" asp-action="Details" asp-route-id="@evento.IdEvento" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar Asistencias
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-child fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No hay alumnos registrados para este evento</p>
+                    <a asp-controller="Alumnos" asp-action="Create" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Registrar Alumnos
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-info-circle"></i> Instrucciones</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Estados de Asistencia:</h6>
+                        <ul class="list-unstyled">
+                            <li><span class="badge bg-success">Presente</span> - El padre/tutor asistió al evento</li>
+                            <li><span class="badge bg-danger">Ausente</span> - El padre/tutor no asistió al evento</li>
+                            <li><span class="badge bg-warning">Justificado</span> - El padre/tutor no asistió pero tiene justificación</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Observaciones:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-lightbulb text-warning"></i> Puedes agregar observaciones para cada registro</li>
+                            <li><i class="fas fa-lightbulb text-warning"></i> Las observaciones son opcionales</li>
+                            <li><i class="fas fa-lightbulb text-warning"></i> Útiles para justificar ausencias o agregar notas</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Función para marcar todos como presentes
+        function marcarTodosPresentes() {
+            document.querySelectorAll('select[name$=".AsistenciaPadre"]').forEach(select => {
+                select.value = 'Presente';
+            });
+        }
+        
+        // Función para marcar todos como ausentes
+        function marcarTodosAusentes() {
+            document.querySelectorAll('select[name$=".AsistenciaPadre"]').forEach(select => {
+                select.value = 'Ausente';
+            });
+        }
+        
+        // Agregar botones de acción rápida
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardHeader = document.querySelector('.card-header h5');
+            if (cardHeader) {
+                const buttonGroup = document.createElement('div');
+                buttonGroup.className = 'btn-group ms-3';
+                buttonGroup.innerHTML = `
+                    <button type="button" class="btn btn-sm btn-success" onclick="marcarTodosPresentes()">
+                        <i class="fas fa-check"></i> Todos Presentes
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="marcarTodosAusentes()">
+                        <i class="fas fa-times"></i> Todos Ausentes
+                    </button>
+                `;
+                cardHeader.parentNode.appendChild(buttonGroup);
+            }
+        });
+    </script>
+}

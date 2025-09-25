@@ -1,0 +1,215 @@
+@{
+    ViewData["Title"] = "Reportes y Estadísticas";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom animate-slideInDown">
+    <h1 class="h2 gradient-text"><i class="fas fa-chart-bar icon-animated"></i> Reportes y Estadísticas</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card-enhanced animate-fadeInUp">
+            <div class="card-enhanced-header">
+                <h5 class="card-enhanced-title"><i class="fas fa-filter icon-animated"></i> Filtros de Búsqueda</h5>
+            </div>
+            <div class="card-enhanced-body">
+                <form asp-action="Generar" method="post">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="EventoId" class="form-label">Evento</label>
+                            <select name="EventoId" class="form-select">
+                                <option value="">Todos los eventos</option>
+                                @if (ViewBag.Eventos != null)
+                                {
+                                    @foreach (var evento in ViewBag.Eventos as List<WebApplication1.Models.Evento>)
+                                    {
+                                        <option value="@evento.IdEvento">@evento.NombreEvento - @evento.Fecha.ToString("dd/MM/yyyy")</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="Seccion" class="form-label">Sección</label>
+                            <select name="Seccion" class="form-select">
+                                <option value="">Todas las secciones</option>
+                                @if (ViewBag.Secciones != null)
+                                {
+                                    @foreach (var seccion in ViewBag.Secciones as List<string>)
+                                    {
+                                        <option value="@seccion">@seccion</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="FechaDesde" class="form-label">Fecha Desde</label>
+                            <input type="date" name="FechaDesde" class="form-control" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="FechaHasta" class="form-label">Fecha Hasta</label>
+                            <input type="date" name="FechaHasta" class="form-control" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="EstadoAsistencia" class="form-label">Estado de Asistencia</label>
+                            <select name="EstadoAsistencia" class="form-select">
+                                <option value="">Todos los estados</option>
+                                <option value="Presente">Presente</option>
+                                <option value="Ausente">Ausente</option>
+                                <option value="Justificado">Justificado</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="Carnet" class="form-label">Carnet de Alumno</label>
+                            <input type="text" name="Carnet" class="form-control" placeholder="ALU001" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="Nombre" class="form-label">Nombre (Padre o Alumno)</label>
+                            <input type="text" name="Nombre" class="form-control" placeholder="Nombre completo" />
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Generar Reporte
+                                </button>
+                                <button type="button" class="btn btn-success" onclick="exportarExcel()">
+                                    <i class="fas fa-file-excel"></i> Exportar a Excel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-chart-pie"></i> Acciones Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-action="Estadisticas" class="btn btn-info">
+                        <i class="fas fa-chart-bar"></i> Ver Estadísticas Generales
+                    </a>
+                    <a asp-controller="Asistencias" asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-list"></i> Ver Todas las Asistencias
+                    </a>
+                    <a asp-controller="Eventos" asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-calendar-alt"></i> Ver Todos los Eventos
+                    </a>
+                </div>
+                
+                <hr>
+                
+                <h6>Filtros Predefinidos:</h6>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="filtrarHoy()">
+                        <i class="fas fa-calendar-day"></i> Asistencias de Hoy
+                    </button>
+                    <button type="button" class="btn btn-outline-success btn-sm" onclick="filtrarPresentes()">
+                        <i class="fas fa-check"></i> Solo Presentes
+                    </button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="filtrarAusentes()">
+                        <i class="fas fa-times"></i> Solo Ausentes
+                    </button>
+                    <button type="button" class="btn btn-outline-warning btn-sm" onclick="filtrarJustificados()">
+                        <i class="fas fa-exclamation"></i> Solo Justificados
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-info-circle"></i> Información</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    <strong>Filtros disponibles:</strong>
+                </p>
+                <ul class="list-unstyled small">
+                    <li><i class="fas fa-calendar text-info"></i> Por evento específico</li>
+                    <li><i class="fas fa-graduation-cap text-info"></i> Por sección</li>
+                    <li><i class="fas fa-calendar-alt text-info"></i> Por rango de fechas</li>
+                    <li><i class="fas fa-clipboard-check text-info"></i> Por estado de asistencia</li>
+                    <li><i class="fas fa-id-card text-info"></i> Por carnet de alumno</li>
+                    <li><i class="fas fa-user text-info"></i> Por nombre de padre o alumno</li>
+                </ul>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-lightbulb"></i>
+                    <small>
+                        Los reportes se pueden exportar a Excel para análisis adicionales.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function exportarExcel() {
+            // Recopilar los valores del formulario
+            const form = document.querySelector('form');
+            const formData = new FormData(form);
+            
+            // Crear parámetros de consulta
+            const params = new URLSearchParams();
+            for (let [key, value] of formData.entries()) {
+                if (value) {
+                    params.append(key, value);
+                }
+            }
+            
+            // Redirigir a la acción de exportación
+            window.location.href = '@Url.Action("ExportarExcel", "Reportes")?' + params.toString();
+        }
+        
+        function filtrarHoy() {
+            const hoy = new Date().toISOString().split('T')[0];
+            document.querySelector('input[name="FechaDesde"]').value = hoy;
+            document.querySelector('input[name="FechaHasta"]').value = hoy;
+        }
+        
+        function filtrarPresentes() {
+            document.querySelector('select[name="EstadoAsistencia"]').value = 'Presente';
+        }
+        
+        function filtrarAusentes() {
+            document.querySelector('select[name="EstadoAsistencia"]').value = 'Ausente';
+        }
+        
+        function filtrarJustificados() {
+            document.querySelector('select[name="EstadoAsistencia"]').value = 'Justificado';
+        }
+        
+        // Limpiar filtros
+        function limpiarFiltros() {
+            document.querySelector('form').reset();
+        }
+        
+        // Agregar botón de limpiar
+        document.addEventListener('DOMContentLoaded', function() {
+            const buttonGroup = document.querySelector('.d-grid.gap-2.d-md-flex.justify-content-md-end');
+            if (buttonGroup) {
+                const limpiarBtn = document.createElement('button');
+                limpiarBtn.type = 'button';
+                limpiarBtn.className = 'btn btn-outline-secondary me-md-2';
+                limpiarBtn.innerHTML = '<i class="fas fa-eraser"></i> Limpiar';
+                limpiarBtn.onclick = limpiarFiltros;
+                buttonGroup.insertBefore(limpiarBtn, buttonGroup.firstChild);
+            }
+        });
+    </script>
+}

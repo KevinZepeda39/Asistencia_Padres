@@ -1,0 +1,138 @@
+@model WebApplication1.Models.RelPadreAlumno
+
+@{
+    ViewData["Title"] = "Crear Nueva Relación";
+    var padres = ViewBag.Padres as List<WebApplication1.Models.Padre>;
+    var alumnos = ViewBag.Alumnos as List<WebApplication1.Models.Alumno>;
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-link"></i> Crear Nueva Relación</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a la Lista
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-link"></i> Información de la Relación</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="IdPadre" class="form-label">Padre/Tutor *</label>
+                            <select asp-for="IdPadre" class="form-select">
+                                <option value="">Seleccione un padre/tutor</option>
+                                @if (padres != null)
+                                {
+                                    @foreach (var padre in padres)
+                                    {
+                                        <option value="@padre.IdPadre">@padre.NombreCompleto</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="IdPadre" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="IdAlumno" class="form-label">Alumno *</label>
+                            <select asp-for="IdAlumno" class="form-select">
+                                <option value="">Seleccione un alumno</option>
+                                @if (alumnos != null)
+                                {
+                                    @foreach (var alumno in alumnos)
+                                    {
+                                        <option value="@alumno.IdAlumno">@alumno.NombreCompleto (@alumno.Carnet)</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="IdAlumno" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TipoRelacion" class="form-label">Tipo de Relación *</label>
+                            <select asp-for="TipoRelacion" class="form-select">
+                                <option value="Padre">Padre</option>
+                                <option value="Madre">Madre</option>
+                                <option value="Tutor">Tutor</option>
+                                <option value="Encargado">Encargado</option>
+                            </select>
+                            <span asp-validation-for="TipoRelacion" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a asp-action="Index" class="btn btn-secondary me-md-2">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Guardar Relación
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-info-circle"></i> Información</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    <strong>Campos obligatorios:</strong>
+                </p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Padre/Tutor</li>
+                    <li><i class="fas fa-check text-success"></i> Alumno</li>
+                    <li><i class="fas fa-check text-success"></i> Tipo de Relación</li>
+                </ul>
+                
+                <hr>
+                
+                <p class="card-text">
+                    <strong>Tipos de Relación:</strong>
+                </p>
+                <ul class="list-unstyled">
+                    <li><span class="badge bg-primary">Padre</span> - Padre biológico</li>
+                    <li><span class="badge bg-success">Madre</span> - Madre biológica</li>
+                    <li><span class="badge bg-warning">Tutor</span> - Tutor legal</li>
+                    <li><span class="badge bg-info">Encargado</span> - Persona encargada</li>
+                </ul>
+                
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <small>
+                        <strong>Importante:</strong> No se puede crear una relación duplicada entre el mismo padre y alumno.
+                    </small>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-lightbulb"></i>
+                    <small>
+                        Después de crear la relación, el padre podrá registrar asistencias para este alumno en los eventos.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

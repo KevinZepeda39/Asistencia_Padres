@@ -1,0 +1,180 @@
+@model WebApplication1.Models.RelPadreAlumno
+
+@{
+    ViewData["Title"] = "Editar Relación";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-link"></i> Editar Relación</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a la Lista
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-link"></i> Información de la Relación</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <input type="hidden" asp-for="IdRelacion" />
+                    <input type="hidden" asp-for="FechaRegistro" />
+                    <input type="hidden" asp-for="Estado" />
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="IdPadre" class="form-label">Padre/Tutor *</label>
+                            <select asp-for="IdPadre" class="form-select">
+                                @if (Model.Padre != null)
+                                {
+                                    <option value="@Model.IdPadre">@Model.Padre.NombreCompleto</option>
+                                }
+                                else
+                                {
+                                    <option value="@Model.IdPadre">Padre no encontrado (ID: @Model.IdPadre)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="IdPadre" class="text-danger"></span>
+                            <small class="form-text text-muted">No se puede cambiar el padre/tutor en una relación existente</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="IdAlumno" class="form-label">Alumno *</label>
+                            <select asp-for="IdAlumno" class="form-select">
+                                @if (Model.Alumno != null)
+                                {
+                                    <option value="@Model.IdAlumno">@Model.Alumno.NombreCompleto (@Model.Alumno.Carnet)</option>
+                                }
+                                else
+                                {
+                                    <option value="@Model.IdAlumno">Alumno no encontrado (ID: @Model.IdAlumno)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="IdAlumno" class="text-danger"></span>
+                            <small class="form-text text-muted">No se puede cambiar el alumno en una relación existente</small>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TipoRelacion" class="form-label">Tipo de Relación *</label>
+                            <select asp-for="TipoRelacion" class="form-select">
+                                <option value="Padre">Padre</option>
+                                <option value="Madre">Madre</option>
+                                <option value="Tutor">Tutor</option>
+                                <option value="Encargado">Encargado</option>
+                            </select>
+                            <span asp-validation-for="TipoRelacion" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a asp-action="Index" class="btn btn-secondary me-md-2">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Guardar Cambios
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-info-circle"></i> Información</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-5">ID:</dt>
+                    <dd class="col-sm-7">@Model.IdRelacion</dd>
+                    
+                    <dt class="col-sm-5">Fecha Registro:</dt>
+                    <dd class="col-sm-7">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+                    
+                    <dt class="col-sm-5">Estado:</dt>
+                    <dd class="col-sm-7">
+                        @if (Model.Estado)
+                        {
+                            <span class="badge bg-success">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactivo</span>
+                        }
+                    </dd>
+                </dl>
+                
+                <hr>
+                
+                <h6>Información del Padre/Tutor:</h6>
+                @if (Model.Padre != null)
+                {
+                    <ul class="list-unstyled">
+                        <li><strong>Nombre:</strong> @Model.Padre.NombreCompleto</li>
+                        @if (!string.IsNullOrEmpty(Model.Padre.Telefono))
+                        {
+                            <li><strong>Teléfono:</strong> @Model.Padre.Telefono</li>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Padre.Correo))
+                        {
+                            <li><strong>Correo:</strong> @Model.Padre.Correo</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Advertencia:</strong> El padre/tutor asociado no se encuentra disponible.
+                    </div>
+                }
+                
+                <h6>Información del Alumno:</h6>
+                @if (Model.Alumno != null)
+                {
+                    <ul class="list-unstyled">
+                        <li><strong>Nombre:</strong> @Model.Alumno.NombreCompleto</li>
+                        <li><strong>Carnet:</strong> @Model.Alumno.Carnet</li>
+                        @if (Model.Alumno.NivelActual != null)
+                        {
+                            <li><strong>Sección:</strong> @Model.Alumno.NivelActual.Seccion</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Advertencia:</strong> El alumno asociado no se encuentra disponible.
+                    </div>
+                }
+                
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <small>
+                        <strong>Nota:</strong> Los cambios en el tipo de relación se aplicarán inmediatamente. 
+                        Esto afectará cómo se muestra la relación en los reportes y asistencias.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

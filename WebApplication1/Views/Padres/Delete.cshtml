@@ -1,0 +1,191 @@
+@model WebApplication1.Models.Padre
+
+@{
+    ViewData["Title"] = "Eliminar Padre";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-user-times"></i> Eliminar Padre</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a la Lista
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-danger" role="alert">
+    <h4 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> ¡Atención!</h4>
+    <p>¿Está seguro que desea eliminar este padre? Esta acción no se puede deshacer.</p>
+    <hr>
+    <p class="mb-0">
+        <strong>Consecuencias de la eliminación:</strong>
+        <ul class="mb-0">
+            <li>El padre será marcado como inactivo (eliminación lógica)</li>
+            <li>Se mantendrán los registros históricos de asistencias</li>
+            <li>Las relaciones con alumnos se marcarán como inactivas</li>
+        </ul>
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-user"></i> Información del Padre a Eliminar</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Nombre Completo:</dt>
+                            <dd class="col-sm-8"><strong>@Model.NombreCompleto</strong></dd>
+                            
+                            <dt class="col-sm-4">DUI:</dt>
+                            <dd class="col-sm-8">@(Model.DUI ?? "No especificado")</dd>
+                            
+                            <dt class="col-sm-4">Documento:</dt>
+                            <dd class="col-sm-8">@(Model.DocumentoIdentidad ?? "No especificado")</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Teléfono:</dt>
+                            <dd class="col-sm-8">@(Model.Telefono ?? "No especificado")</dd>
+                            
+                            <dt class="col-sm-4">Correo:</dt>
+                            <dd class="col-sm-8">@(Model.Correo ?? "No especificado")</dd>
+                            
+                            <dt class="col-sm-4">Fecha Registro:</dt>
+                            <dd class="col-sm-8">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-child"></i> Hijos Asignados</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.RelPadreAlumnos != null && Model.RelPadreAlumnos.Any())
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Este padre tiene @Model.RelPadreAlumnos.Count() hijo(s) asignado(s):</strong>
+                    </div>
+                    
+                    <div class="list-group list-group-flush">
+                        @foreach (var relacion in Model.RelPadreAlumnos.Where(r => r.Estado))
+                        {
+                            <div class="list-group-item px-0">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">@relacion.Alumno.NombreCompleto</h6>
+                                    <small class="text-muted">@relacion.TipoRelacion</small>
+                                </div>
+                                <p class="mb-1">
+                                    <small class="text-muted">
+                                        <i class="fas fa-id-card"></i> @relacion.Alumno.Carnet
+                                    </small>
+                                </p>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-3">
+                        <i class="fas fa-child fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">No tiene hijos asignados</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-clipboard-check"></i> Historial de Asistencias</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Asistencias != null && Model.Asistencias.Any())
+                {
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Este padre tiene <strong>@Model.Asistencias.Count() registro(s) de asistencia</strong> que se mantendrán en el historial.
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Evento</th>
+                                    <th>Fecha</th>
+                                    <th>Alumno</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var asistencia in Model.Asistencias.OrderByDescending(a => a.FechaRegistro).Take(5))
+                                {
+                                    <tr>
+                                        <td>@asistencia.Evento.NombreEvento</td>
+                                        <td>@asistencia.Evento.Fecha.ToString("dd/MM/yyyy")</td>
+                                        <td>@asistencia.Alumno.NombreCompleto</td>
+                                        <td>
+                                            @switch (asistencia.Estado)
+                                            {
+                                                case "Presente":
+                                                    <span class="badge bg-success">@asistencia.Estado</span>
+                                                    break;
+                                                case "Ausente":
+                                                    <span class="badge bg-danger">@asistencia.Estado</span>
+                                                    break;
+                                                case "Justificado":
+                                                    <span class="badge bg-warning">@asistencia.Estado</span>
+                                                    break;
+                                                default:
+                                                    <span class="badge bg-secondary">@asistencia.Estado</span>
+                                                    break;
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-3">
+                        <i class="fas fa-clipboard fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">No hay registros de asistencia</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="IdPadre" />
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a asp-action="Details" asp-route-id="@Model.IdPadre" class="btn btn-secondary me-md-2">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Confirmar Eliminación
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

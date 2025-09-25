@@ -1,0 +1,172 @@
+@model WebApplication1.Models.Asistencia
+
+@{
+    ViewData["Title"] = "Eliminar Asistencia";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-clipboard-check"></i> Eliminar Asistencia</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a la Lista
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-danger" role="alert">
+    <h4 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> ¡Atención!</h4>
+    <p>¿Está seguro que desea eliminar este registro de asistencia? Esta acción no se puede deshacer.</p>
+    <hr>
+    <p class="mb-0">
+        <strong>Consecuencias de la eliminación:</strong>
+        <ul class="mb-0">
+            <li>El registro de asistencia será eliminado permanentemente</li>
+            <li>Esto afectará las estadísticas y reportes del sistema</li>
+            <li>No se podrá recuperar la información eliminada</li>
+        </ul>
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-clipboard-check"></i> Información de la Asistencia a Eliminar</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">ID Asistencia:</dt>
+                            <dd class="col-sm-8"><strong>@Model.IdAsistencia</strong></dd>
+                            
+                            <dt class="col-sm-4">Estado:</dt>
+                            <dd class="col-sm-8">
+                                @switch (Model.Estado)
+                                {
+                                    case "Presente":
+                                        <span class="badge bg-success">@Model.Estado</span>
+                                        break;
+                                    case "Ausente":
+                                        <span class="badge bg-danger">@Model.Estado</span>
+                                        break;
+                                    case "Justificado":
+                                        <span class="badge bg-warning">@Model.Estado</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@Model.Estado</span>
+                                        break;
+                                }
+                            </dd>
+                            
+                            <dt class="col-sm-4">Fecha Registro:</dt>
+                            <dd class="col-sm-8">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Observaciones:</dt>
+                            <dd class="col-sm-8">@(Model.Observaciones ?? "Sin observaciones")</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-calendar-alt"></i> Evento</h5>
+            </div>
+            <div class="card-body">
+                <h6>@Model.Evento.NombreEvento</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Fecha:</strong> @Model.Evento.Fecha.ToString("dd/MM/yyyy")</li>
+                    @if (!string.IsNullOrEmpty(Model.Evento.Lugar))
+                    {
+                        <li><strong>Lugar:</strong> @Model.Evento.Lugar</li>
+                    }
+                    <li><strong>Tipo:</strong> @Model.Evento.TipoEvento</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-child"></i> Alumno</h5>
+            </div>
+            <div class="card-body">
+                <h6>@Model.Alumno.NombreCompleto</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Carnet:</strong> @Model.Alumno.Carnet</li>
+                    @if (Model.Alumno.NivelActual != null)
+                    {
+                        <li><strong>Sección:</strong> @Model.Alumno.NivelActual.Seccion</li>
+                    }
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-user"></i> Padre/Tutor</h5>
+            </div>
+            <div class="card-body">
+                <h6>@Model.Padre.NombreCompleto</h6>
+                <ul class="list-unstyled">
+                    @if (!string.IsNullOrEmpty(Model.Padre.Telefono))
+                    {
+                        <li><strong>Teléfono:</strong> @Model.Padre.Telefono</li>
+                    }
+                </ul>
+                
+                @{
+                    var relacion = Model.Padre.RelPadreAlumnos.FirstOrDefault(r => r.IdAlumno == Model.IdAlumno && r.IdPadre == Model.IdPadre);
+                }
+                @if (relacion != null)
+                {
+                    <div class="mt-2">
+                        <strong>Tipo de Relación:</strong>
+                        @switch (relacion.TipoRelacion)
+                        {
+                            case "Padre":
+                                <span class="badge bg-primary">@relacion.TipoRelacion</span>
+                                break;
+                            case "Madre":
+                                <span class="badge bg-success">@relacion.TipoRelacion</span>
+                                break;
+                            case "Tutor":
+                                <span class="badge bg-warning">@relacion.TipoRelacion</span>
+                                break;
+                            case "Encargado":
+                                <span class="badge bg-info">@relacion.TipoRelacion</span>
+                                break;
+                            default:
+                                <span class="badge bg-secondary">@relacion.TipoRelacion</span>
+                                break;
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="IdAsistencia" />
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a asp-action="Details" asp-route-id="@Model.IdAsistencia" class="btn btn-secondary me-md-2">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Confirmar Eliminación
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,111 @@
+@model IEnumerable<WebApplication1.Models.RelPadreAlumno>
+
+@{
+    ViewData["Title"] = "Gestión de Relaciones";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-link"></i> Gestión de Relaciones</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nueva Relación
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0"><i class="fas fa-list"></i> Lista de Relaciones Padres-Alumnos</h5>
+    </div>
+    <div class="card-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Padre/Tutor</th>
+                            <th>Alumno</th>
+                            <th>Carnet</th>
+                            <th>Sección</th>
+                            <th>Tipo Relación</th>
+                            <th>Fecha Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.Padre.NombreCompleto</strong>
+                                    @if (!string.IsNullOrEmpty(item.Padre.Telefono))
+                                    {
+                                        <br><small class="text-muted"><i class="fas fa-phone"></i> @item.Padre.Telefono</small>
+                                    }
+                                </td>
+                                <td>
+                                    <strong>@item.Alumno.NombreCompleto</strong>
+                                </td>
+                                <td><span class="badge bg-primary">@item.Alumno.Carnet</span></td>
+                                <td>
+                                    @if (item.Alumno.NivelActual != null)
+                                    {
+                                        <span class="badge bg-info">@item.Alumno.NivelActual.Seccion</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Sin asignar</span>
+                                    }
+                                </td>
+                                <td>
+                                    @switch (item.TipoRelacion)
+                                    {
+                                        case "Padre":
+                                            <span class="badge bg-primary">@item.TipoRelacion</span>
+                                            break;
+                                        case "Madre":
+                                            <span class="badge bg-success">@item.TipoRelacion</span>
+                                            break;
+                                        case "Tutor":
+                                            <span class="badge bg-warning">@item.TipoRelacion</span>
+                                            break;
+                                        case "Encargado":
+                                            <span class="badge bg-info">@item.TipoRelacion</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@item.TipoRelacion</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@item.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Edit" asp-route-id="@item.IdRelacion" class="btn btn-sm btn-outline-warning" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.IdRelacion" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-4">
+                <i class="fas fa-link fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No hay relaciones registradas</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Crear Primera Relación
+                </a>
+            </div>
+        }
+    </div>
+</div>

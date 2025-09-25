@@ -1,0 +1,133 @@
+@model IEnumerable<WebApplication1.Models.Alumno>
+
+@{
+    ViewData["Title"] = "Gestión de Alumnos";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom animate-slideInDown">
+    <h1 class="h2 gradient-text"><i class="fas fa-child icon-animated"></i> Gestión de Alumnos</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="SinPadres" class="btn btn-warning btn-enhanced">
+                <i class="fas fa-exclamation-triangle icon-bounce"></i> Alumnos sin Padres
+            </a>
+            <a asp-action="Create" class="btn btn-primary btn-enhanced">
+                <i class="fas fa-plus icon-bounce"></i> Nuevo Alumno
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card-enhanced animate-fadeInUp">
+    <div class="card-enhanced-header">
+        <h5 class="card-enhanced-title"><i class="fas fa-list icon-animated"></i> Lista de Alumnos</h5>
+    </div>
+    <div class="card-enhanced-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-enhanced table-animated">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-id-card"></i> Carnet</th>
+                            <th><i class="fas fa-user"></i> Nombre Completo</th>
+                            <th><i class="fas fa-birthday-cake"></i> Fecha Nacimiento</th>
+                            <th><i class="fas fa-graduation-cap"></i> Nivel Actual</th>
+                            <th><i class="fas fa-users"></i> Padres/Tutores</th>
+                            <th><i class="fas fa-calendar-plus"></i> Fecha Registro</th>
+                            <th><i class="fas fa-cogs"></i> Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="animate-fadeInUp">
+                                <td>
+                                    <span class="badge badge-primary-enhanced badge-animated">@item.Carnet</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle me-2">
+                                            <i class="fas fa-child"></i>
+                                        </div>
+                                        <strong class="text-gradient">@item.NombreCompleto</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <i class="fas fa-calendar-alt me-1"></i>
+                                        @item.FechaNacimiento.ToString("dd/MM/yyyy")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.NivelActual != null)
+                                    {
+                                        <span class="badge badge-success-enhanced badge-animated">
+                                            <i class="fas fa-graduation-cap me-1"></i>
+                                            @item.NivelActual.NombreNivel - @item.NivelActual.Seccion
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-warning-enhanced badge-animated">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>
+                                            Sin asignar
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.RelPadreAlumnos != null && item.RelPadreAlumnos.Any())
+                                    {
+                                        <span class="badge badge-success-enhanced badge-animated">
+                                            <i class="fas fa-users me-1"></i>
+                                            @item.RelPadreAlumnos.Count() padre(s)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger-enhanced badge-animated">
+                                            <i class="fas fa-exclamation-circle me-1"></i>
+                                            Sin padres
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <i class="fas fa-calendar-plus me-1"></i>
+                                        @item.FechaRegistro.ToString("dd/MM/yyyy")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@item.IdAlumno" class="btn btn-sm btn-outline-primary btn-hover" title="Ver detalles">
+                                            <i class="fas fa-eye icon-animated"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.IdAlumno" class="btn btn-sm btn-outline-warning btn-hover" title="Editar">
+                                            <i class="fas fa-edit icon-animated"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.IdAlumno" class="btn btn-sm btn-outline-danger btn-hover" title="Eliminar">
+                                            <i class="fas fa-trash icon-animated"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 animate-fadeInUp">
+                <div class="empty-state">
+                    <i class="fas fa-child fa-4x text-muted mb-4 floating-effect"></i>
+                    <h4 class="text-muted mb-3">No hay alumnos registrados</h4>
+                    <p class="text-muted mb-4">Comienza agregando el primer alumno al sistema</p>
+                    <a asp-action="Create" class="btn btn-primary btn-enhanced">
+                        <i class="fas fa-plus icon-bounce"></i> Registrar Primer Alumno
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

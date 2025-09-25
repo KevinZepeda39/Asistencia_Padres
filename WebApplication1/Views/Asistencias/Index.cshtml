@@ -1,0 +1,217 @@
+@model IEnumerable<WebApplication1.Models.Asistencia>
+
+@{
+    ViewData["Title"] = "Gestión de Asistencias";
+    var eventos = ViewBag.Eventos as List<WebApplication1.Models.Evento>;
+    var secciones = ViewBag.Secciones as List<string>;
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom animate-slideInDown">
+    <h1 class="h2 gradient-text"><i class="fas fa-clipboard-check icon-animated"></i> Gestión de Asistencias</h1>
+</div>
+
+<!-- Filtros -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card-enhanced animate-fadeInUp">
+            <div class="card-enhanced-header">
+                <h5 class="card-enhanced-title"><i class="fas fa-filter icon-animated"></i> Filtros de Búsqueda</h5>
+            </div>
+            <div class="card-enhanced-body">
+                <form method="get">
+                    <div class="row">
+                        <div class="col-md-3 mb-3 animate-fadeInLeft delay-1">
+                            <label for="eventoId" class="form-label-enhanced">
+                                <i class="fas fa-calendar-check me-1"></i>Evento
+                            </label>
+                            <select name="eventoId" class="form-control form-control-enhanced">
+                                <option value="">Todos los eventos</option>
+                                @if (eventos != null)
+                                {
+                                    @foreach (var evento in eventos)
+                                    {
+                                        <option value="@evento.IdEvento" selected="@(ViewBag.FiltroEventoId?.ToString() == evento.IdEvento.ToString())">
+                                            @evento.NombreEvento - @evento.Fecha.ToString("dd/MM/yyyy")
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3 animate-fadeInLeft delay-2">
+                            <label for="filtroFecha" class="form-label-enhanced">
+                                <i class="fas fa-calendar-day me-1"></i>Fecha
+                            </label>
+                            <input type="date" name="filtroFecha" class="form-control form-control-enhanced" value="@ViewBag.FiltroFecha" />
+                        </div>
+                        <div class="col-md-3 mb-3 animate-fadeInRight delay-3">
+                            <label for="filtroSeccion" class="form-label-enhanced">
+                                <i class="fas fa-graduation-cap me-1"></i>Sección
+                            </label>
+                            <select name="filtroSeccion" class="form-control form-control-enhanced">
+                                <option value="">Todas las secciones</option>
+                                @if (secciones != null)
+                                {
+                                    @foreach (var seccion in secciones)
+                                    {
+                                        <option value="@seccion" selected="@(ViewBag.FiltroSeccion?.ToString() == seccion)">@seccion</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3 animate-fadeInRight delay-4">
+                            <label for="filtroCarnet" class="form-label-enhanced">
+                                <i class="fas fa-id-card me-1"></i>Carnet
+                            </label>
+                            <input type="text" name="filtroCarnet" class="form-control form-control-enhanced" placeholder="ALU001" value="@ViewBag.FiltroCarnet" />
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3 animate-fadeInUp delay-5">
+                            <label for="filtroNombre" class="form-label-enhanced">
+                                <i class="fas fa-user me-1"></i>Nombre (Padre o Alumno)
+                            </label>
+                            <input type="text" name="filtroNombre" class="form-control form-control-enhanced" placeholder="Nombre completo" value="@ViewBag.FiltroNombre" />
+                        </div>
+                        <div class="col-md-6 mb-3 animate-fadeInUp delay-6">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="submit" class="btn btn-primary btn-enhanced">
+                                    <i class="fas fa-search icon-bounce"></i> Buscar
+                                </button>
+                                <a asp-action="Index" class="btn btn-secondary btn-enhanced">
+                                    <i class="fas fa-eraser icon-bounce"></i> Limpiar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-enhanced animate-fadeInUp">
+    <div class="card-enhanced-header">
+        <h5 class="card-enhanced-title"><i class="fas fa-list icon-animated"></i> Lista de Asistencias</h5>
+    </div>
+    <div class="card-enhanced-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Evento</th>
+                            <th>Fecha</th>
+                            <th>Alumno</th>
+                            <th>Carnet</th>
+                            <th>Sección</th>
+                            <th>Padre/Tutor</th>
+                            <th>Tipo Relación</th>
+                            <th>Estado</th>
+                            <th>Observaciones</th>
+                            <th>Fecha Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.Evento.NombreEvento</strong>
+                                </td>
+                                <td>@item.Evento.Fecha.ToString("dd/MM/yyyy")</td>
+                                <td>@item.Alumno.NombreCompleto</td>
+                                <td><span class="badge bg-primary">@item.Alumno.Carnet</span></td>
+                                <td>
+                                    @if (item.Alumno.NivelActual != null)
+                                    {
+                                        <span class="badge bg-info">@item.Alumno.NivelActual.Seccion</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Sin asignar</span>
+                                    }
+                                </td>
+                                <td>@item.Padre.NombreCompleto</td>
+                                <td>
+                                    @{
+                                        var relacion = item.Padre.RelPadreAlumnos.FirstOrDefault(r => r.IdAlumno == item.IdAlumno && r.IdPadre == item.IdPadre);
+                                    }
+                                    @if (relacion != null)
+                                    {
+                                        @switch (relacion.TipoRelacion)
+                                        {
+                                            case "Padre":
+                                                <span class="badge bg-primary">@relacion.TipoRelacion</span>
+                                                break;
+                                            case "Madre":
+                                                <span class="badge bg-success">@relacion.TipoRelacion</span>
+                                                break;
+                                            case "Tutor":
+                                                <span class="badge bg-warning">@relacion.TipoRelacion</span>
+                                                break;
+                                            case "Encargado":
+                                                <span class="badge bg-info">@relacion.TipoRelacion</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@relacion.TipoRelacion</span>
+                                                break;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">No especificado</span>
+                                    }
+                                </td>
+                                <td>
+                                    @switch (item.Estado)
+                                    {
+                                        case "Presente":
+                                            <span class="badge bg-success">@item.Estado</span>
+                                            break;
+                                        case "Ausente":
+                                            <span class="badge bg-danger">@item.Estado</span>
+                                            break;
+                                        case "Justificado":
+                                            <span class="badge bg-warning">@item.Estado</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@item.Estado</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@(item.Observaciones ?? "Sin observaciones")</td>
+                                <td>@item.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@item.IdAsistencia" class="btn btn-sm btn-outline-primary" title="Ver detalles">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.IdAsistencia" class="btn btn-sm btn-outline-warning" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.IdAsistencia" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-4">
+                <i class="fas fa-clipboard fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No hay asistencias registradas</p>
+                <a asp-controller="Eventos" asp-action="Index" class="btn btn-primary">
+                    <i class="fas fa-calendar-alt"></i> Ver Eventos
+                </a>
+            </div>
+        }
+    </div>
+</div>

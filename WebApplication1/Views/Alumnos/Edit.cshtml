@@ -1,0 +1,143 @@
+@model WebApplication1.Models.Alumno
+
+@{
+    ViewData["Title"] = "Editar Alumno";
+    var nivelesEducativos = ViewBag.NivelesEducativos as List<WebApplication1.Models.NivelEducativo>;
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-child"></i> Editar Alumno</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a la Lista
+            </a>
+            <a asp-action="Details" asp-route-id="@Model.IdAlumno" class="btn btn-info">
+                <i class="fas fa-eye"></i> Ver Detalles
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-child"></i> Información del Alumno</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <input type="hidden" asp-for="IdAlumno" />
+                    <input type="hidden" asp-for="FechaRegistro" />
+                    <input type="hidden" asp-for="Estado" />
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Carnet" class="form-label">Carnet *</label>
+                            <input asp-for="Carnet" class="form-control" placeholder="ALU001" />
+                            <span asp-validation-for="Carnet" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NombreCompleto" class="form-label">Nombre Completo *</label>
+                            <input asp-for="NombreCompleto" class="form-control" placeholder="Ingrese el nombre completo" />
+                            <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FechaNacimiento" class="form-label">Fecha de Nacimiento *</label>
+                            <input asp-for="FechaNacimiento" type="date" class="form-control" />
+                            <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="IdNivelActual" class="form-label">Nivel Educativo Actual</label>
+                            <select asp-for="IdNivelActual" class="form-select">
+                                <option value="">Seleccione un nivel</option>
+                                @if (nivelesEducativos != null)
+                                {
+                                    @foreach (var nivel in nivelesEducativos)
+                                    {
+                                        <option value="@nivel.IdNivel" selected="@(Model.IdNivelActual == nivel.IdNivel)">
+                                            @nivel.NombreNivel - @nivel.Seccion (@nivel.AñoLectivo)
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="IdNivelActual" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a asp-action="Details" asp-route-id="@Model.IdAlumno" class="btn btn-secondary me-md-2">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Guardar Cambios
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-info-circle"></i> Información</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-5">ID:</dt>
+                    <dd class="col-sm-7">@Model.IdAlumno</dd>
+                    
+                    <dt class="col-sm-5">Fecha Registro:</dt>
+                    <dd class="col-sm-7">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+                    
+                    <dt class="col-sm-5">Estado:</dt>
+                    <dd class="col-sm-7">
+                        @if (Model.Estado)
+                        {
+                            <span class="badge bg-success">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactivo</span>
+                        }
+                    </dd>
+                </dl>
+                
+                <hr>
+                
+                <h6>Información Actual:</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Carnet:</strong> @Model.Carnet</li>
+                    <li><strong>Nombre:</strong> @Model.NombreCompleto</li>
+                    <li><strong>Fecha Nacimiento:</strong> @Model.FechaNacimiento.ToString("dd/MM/yyyy")</li>
+                    @if (Model.NivelActual != null)
+                    {
+                        <li><strong>Nivel Actual:</strong> @Model.NivelActual.NombreNivel - @Model.NivelActual.Seccion</li>
+                    }
+                </ul>
+                
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <small>
+                        <strong>Nota:</strong> Los cambios realizados se aplicarán inmediatamente. 
+                        Si este alumno tiene padres asignados, la información se actualizará en todas las relaciones.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

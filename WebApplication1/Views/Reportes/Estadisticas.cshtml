@@ -1,0 +1,327 @@
+@{
+    ViewData["Title"] = "Estadísticas Generales";
+    var estadisticasPorEvento = ViewBag.EstadisticasPorEvento as List<WebApplication1.Models.EstadisticaEventoViewModel>;
+    var estadisticasPorSeccion = ViewBag.EstadisticasPorSeccion as List<WebApplication1.Models.EstadisticaSeccionViewModel>;
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-chart-bar"></i> Estadísticas Generales</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a Reportes
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas Generales -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Total Asistencias
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalAsistencias</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clipboard-check fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Presentes
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.AsistenciasPresentes</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-danger shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                            Ausentes
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.AsistenciasAusentes</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-times fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Porcentaje Asistencia
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.PorcentajeGeneralAsistencia.ToString("F1")%</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-percentage fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráfico de Distribución General -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-chart-pie"></i> Distribución General de Asistencias</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <canvas id="distribucionChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mt-4">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Presentes</span>
+                                    <span class="font-weight-bold">@ViewBag.AsistenciasPresentes</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" style="width: @(ViewBag.TotalAsistencias > 0 ? (double)ViewBag.AsistenciasPresentes / ViewBag.TotalAsistencias * 100 : 0)%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Ausentes</span>
+                                    <span class="font-weight-bold">@ViewBag.AsistenciasAusentes</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-danger" style="width: @(ViewBag.TotalAsistencias > 0 ? (double)ViewBag.AsistenciasAusentes / ViewBag.TotalAsistencias * 100 : 0)%"></div>
+                                </div>
+                            </div>
+                            
+                            @if (ViewBag.AsistenciasJustificadas > 0)
+                            {
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Justificados</span>
+                                        <span class="font-weight-bold">@ViewBag.AsistenciasJustificadas</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-warning" style="width: @(ViewBag.TotalAsistencias > 0 ? (double)ViewBag.AsistenciasJustificadas / ViewBag.TotalAsistencias * 100 : 0)%"></div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas por Evento -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-calendar-alt"></i> Estadísticas por Evento</h5>
+            </div>
+            <div class="card-body">
+                @if (estadisticasPorEvento != null && estadisticasPorEvento.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Evento</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                    <th>Presentes</th>
+                                    <th>Ausentes</th>
+                                    <th>Justificados</th>
+                                    <th>% Asistencia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var evento in estadisticasPorEvento)
+                                {
+                                    <tr>
+                                        <td><strong>@evento.Evento</strong></td>
+                                        <td>@evento.Fecha.ToString("dd/MM/yyyy")</td>
+                                        <td><span class="badge bg-primary">@evento.Total</span></td>
+                                        <td><span class="badge bg-success">@evento.Presentes</span></td>
+                                        <td><span class="badge bg-danger">@evento.Ausentes</span></td>
+                                        <td><span class="badge bg-warning">@evento.Justificados</span></td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar @(evento.PorcentajeAsistencia >= 80 ? "bg-success" : evento.PorcentajeAsistencia >= 60 ? "bg-warning" : "bg-danger")" 
+                                                     style="width: @evento.PorcentajeAsistencia%">
+                                                    @evento.PorcentajeAsistencia.ToString("F1")%
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No hay datos de eventos disponibles</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas por Sección -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-graduation-cap"></i> Estadísticas por Sección</h5>
+            </div>
+            <div class="card-body">
+                @if (estadisticasPorSeccion != null && estadisticasPorSeccion.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Sección</th>
+                                    <th>Total</th>
+                                    <th>Presentes</th>
+                                    <th>Ausentes</th>
+                                    <th>Justificados</th>
+                                    <th>% Asistencia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var seccion in estadisticasPorSeccion)
+                                {
+                                    <tr>
+                                        <td><strong>@seccion.Seccion</strong></td>
+                                        <td><span class="badge bg-primary">@seccion.Total</span></td>
+                                        <td><span class="badge bg-success">@seccion.Presentes</span></td>
+                                        <td><span class="badge bg-danger">@seccion.Ausentes</span></td>
+                                        <td><span class="badge bg-warning">@seccion.Justificados</span></td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar @(seccion.PorcentajeAsistencia >= 80 ? "bg-success" : seccion.PorcentajeAsistencia >= 60 ? "bg-warning" : "bg-danger")" 
+                                                     style="width: @seccion.PorcentajeAsistencia%">
+                                                    @seccion.PorcentajeAsistencia.ToString("F1")%
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="fas fa-graduation-cap fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No hay datos de secciones disponibles</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-left-primary {
+        border-left: 0.25rem solid #4e73df !important;
+    }
+    .border-left-success {
+        border-left: 0.25rem solid #1cc88a !important;
+    }
+    .border-left-danger {
+        border-left: 0.25rem solid #e74a3b !important;
+    }
+    .border-left-warning {
+        border-left: 0.25rem solid #f6c23e !important;
+    }
+    .text-xs {
+        font-size: 0.7rem;
+    }
+    .text-gray-300 {
+        color: #dddfeb !important;
+    }
+    .text-gray-800 {
+        color: #5a5c69 !important;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Gráfico de distribución general
+        const ctx = document.getElementById('distribucionChart').getContext('2d');
+        const distribucionChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Presentes', 'Ausentes', 'Justificados'],
+                datasets: [{
+                    data: [@ViewBag.AsistenciasPresentes, @ViewBag.AsistenciasAusentes, @ViewBag.AsistenciasJustificadas],
+                    backgroundColor: [
+                        '#1cc88a',
+                        '#e74a3b',
+                        '#f6c23e'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = @ViewBag.TotalAsistencias;
+                                const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

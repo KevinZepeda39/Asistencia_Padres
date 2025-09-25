@@ -1,0 +1,209 @@
+@model WebApplication1.Models.Evento
+
+@{
+    ViewData["Title"] = "Eliminar Evento";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-calendar-alt"></i> Eliminar Evento</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a la Lista
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-danger" role="alert">
+    <h4 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> ¡Atención!</h4>
+    <p>¿Está seguro que desea eliminar este evento? Esta acción no se puede deshacer.</p>
+    <hr>
+    <p class="mb-0">
+        <strong>Consecuencias de la eliminación:</strong>
+        <ul class="mb-0">
+            <li>El evento será eliminado permanentemente</li>
+            <li>Todos los registros de asistencia asociados serán eliminados</li>
+            <li>Esto afectará las estadísticas y reportes del sistema</li>
+            <li>No se podrá recuperar la información eliminada</li>
+        </ul>
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-calendar-alt"></i> Información del Evento a Eliminar</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Nombre:</dt>
+                            <dd class="col-sm-8"><strong>@Model.NombreEvento</strong></dd>
+                            
+                            <dt class="col-sm-4">Fecha:</dt>
+                            <dd class="col-sm-8">@Model.Fecha.ToString("dd/MM/yyyy")</dd>
+                            
+                            <dt class="col-sm-4">Hora:</dt>
+                            <dd class="col-sm-8">
+                                @if (Model.HoraInicio.HasValue && Model.HoraFin.HasValue)
+                                {
+                                    @Model.HoraInicio.Value.ToString(@"hh\:mm") <text> - </text> @Model.HoraFin.Value.ToString(@"hh\:mm")
+                                }
+                                else if (Model.HoraInicio.HasValue)
+                                {
+                                    @Model.HoraInicio.Value.ToString(@"hh\:mm") <text> en adelante</text>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Sin hora especificada</span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Lugar:</dt>
+                            <dd class="col-sm-8">@(Model.Lugar ?? "Por definir")</dd>
+                            
+                            <dt class="col-sm-4">Tipo:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge bg-secondary">@Model.TipoEvento</span>
+                            </dd>
+                            
+                            <dt class="col-sm-4">Estado:</dt>
+                            <dd class="col-sm-8">
+                                @switch (Model.Estado)
+                                {
+                                    case "Programado":
+                                        <span class="badge bg-primary">@Model.Estado</span>
+                                        break;
+                                    case "En Curso":
+                                        <span class="badge bg-success">@Model.Estado</span>
+                                        break;
+                                    case "Finalizado":
+                                        <span class="badge bg-info">@Model.Estado</span>
+                                        break;
+                                    case "Cancelado":
+                                        <span class="badge bg-danger">@Model.Estado</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@Model.Estado</span>
+                                        break;
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(Model.Descripcion))
+                {
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            <h6>Descripción:</h6>
+                            <p class="text-muted">@Model.Descripcion</p>
+                        </div>
+                    </div>
+                }
+                
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <dl class="row">
+                            <dt class="col-sm-2">Fecha Creación:</dt>
+                            <dd class="col-sm-10">@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-clipboard-check"></i> Registros de Asistencia</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Asistencias != null && Model.Asistencias.Any())
+                {
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Este evento tiene @Model.Asistencias.Count() registro(s) de asistencia que serán eliminados:</strong>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Alumno</th>
+                                    <th>Padre/Tutor</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var asistencia in Model.Asistencias.OrderBy(a => a.Alumno.NombreCompleto).Take(5))
+                                {
+                                    <tr>
+                                        <td>@asistencia.Alumno.NombreCompleto</td>
+                                        <td>@asistencia.Padre.NombreCompleto</td>
+                                        <td>
+                                            @switch (asistencia.Estado)
+                                            {
+                                                case "Presente":
+                                                    <span class="badge bg-success">@asistencia.Estado</span>
+                                                    break;
+                                                case "Ausente":
+                                                    <span class="badge bg-danger">@asistencia.Estado</span>
+                                                    break;
+                                                case "Justificado":
+                                                    <span class="badge bg-warning">@asistencia.Estado</span>
+                                                    break;
+                                                default:
+                                                    <span class="badge bg-secondary">@asistencia.Estado</span>
+                                                    break;
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    @if (Model.Asistencias.Count() > 5)
+                    {
+                        <div class="text-center mt-3">
+                            <small class="text-muted">Y @(Model.Asistencias.Count() - 5) registro(s) más...</small>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-3">
+                        <i class="fas fa-clipboard fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">No hay registros de asistencia</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="IdEvento" />
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a asp-action="Details" asp-route-id="@Model.IdEvento" class="btn btn-secondary me-md-2">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Confirmar Eliminación
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

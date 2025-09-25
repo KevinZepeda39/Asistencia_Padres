@@ -1,0 +1,133 @@
+@model WebApplication1.Models.Alumno
+
+@{
+    ViewData["Title"] = "Crear Nuevo Alumno";
+    var nivelesEducativos = ViewBag.NivelesEducativos as List<WebApplication1.Models.NivelEducativo>;
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom animate-slideInDown">
+    <h1 class="h2 gradient-text"><i class="fas fa-child icon-animated"></i> Crear Nuevo Alumno</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary btn-enhanced">
+                <i class="fas fa-arrow-left icon-bounce"></i> Volver a la Lista
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card-enhanced animate-fadeInUp">
+            <div class="card-enhanced-header">
+                <h5 class="card-enhanced-title"><i class="fas fa-child icon-animated"></i> Información del Alumno</h5>
+            </div>
+            <div class="card-enhanced-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger-enhanced alert-animated" role="alert"></div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3 animate-fadeInLeft delay-1">
+                            <label asp-for="Carnet" class="form-label-enhanced">
+                                <i class="fas fa-id-card me-1"></i>Carnet *
+                            </label>
+                            <input asp-for="Carnet" class="form-control form-control-enhanced" placeholder="ALU001" />
+                            <span asp-validation-for="Carnet" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3 animate-fadeInRight delay-2">
+                            <label asp-for="NombreCompleto" class="form-label-enhanced">
+                                <i class="fas fa-user me-1"></i>Nombre Completo *
+                            </label>
+                            <input asp-for="NombreCompleto" class="form-control form-control-enhanced" placeholder="Ingrese el nombre completo" />
+                            <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3 animate-fadeInLeft delay-3">
+                            <label asp-for="FechaNacimiento" class="form-label-enhanced">
+                                <i class="fas fa-birthday-cake me-1"></i>Fecha de Nacimiento *
+                            </label>
+                            <input asp-for="FechaNacimiento" type="date" class="form-control form-control-enhanced" />
+                            <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3 animate-fadeInRight delay-4">
+                            <label asp-for="IdNivelActual" class="form-label-enhanced">
+                                <i class="fas fa-graduation-cap me-1"></i>Nivel Educativo Actual
+                            </label>
+                            <select asp-for="IdNivelActual" class="form-control form-control-enhanced">
+                                <option value="">Seleccione un nivel</option>
+                                @if (nivelesEducativos != null)
+                                {
+                                    @foreach (var nivel in nivelesEducativos)
+                                    {
+                                        <option value="@nivel.IdNivel">@nivel.NombreNivel - @nivel.Seccion (@nivel.AñoLectivo)</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="IdNivelActual" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12 animate-fadeInUp delay-5">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a asp-action="Index" class="btn btn-secondary btn-enhanced me-md-2">
+                                    <i class="fas fa-times icon-bounce"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-enhanced">
+                                    <i class="fas fa-save icon-bounce"></i> Guardar Alumno
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-info-circle"></i> Información</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    <strong>Campos obligatorios:</strong>
+                </p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Carnet (único)</li>
+                    <li><i class="fas fa-check text-success"></i> Nombre Completo</li>
+                    <li><i class="fas fa-check text-success"></i> Fecha de Nacimiento</li>
+                </ul>
+                
+                <hr>
+                
+                <p class="card-text">
+                    <strong>Campos opcionales:</strong>
+                </p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-graduation-cap text-info"></i> Nivel Educativo Actual</li>
+                </ul>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-lightbulb"></i>
+                    <small>
+                        Después de crear el alumno, podrás asignarle padres/tutores en la sección de Relaciones.
+                    </small>
+                </div>
+                
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <small>
+                        <strong>Importante:</strong> El carnet debe ser único en el sistema.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

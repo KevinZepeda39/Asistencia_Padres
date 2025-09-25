@@ -1,0 +1,209 @@
+@model WebApplication1.Models.Alumno
+
+@{
+    ViewData["Title"] = "Asignar Padres";
+    var padres = ViewBag.Padres as List<WebApplication1.Models.Padre>;
+    var tiposRelacion = ViewBag.TiposRelacion as List<string>;
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-user-plus"></i> Asignar Padres</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="SinPadres" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-child"></i> Información del Alumno
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Carnet:</strong> <span class="badge bg-primary">@Model.Carnet</span></p>
+                        <p><strong>Nombre:</strong> @Model.NombreCompleto</p>
+                        <p><strong>Fecha de Nacimiento:</strong> @Model.FechaNacimiento.ToString("dd/MM/yyyy")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Nivel Actual:</strong> 
+                            @if (Model.NivelActual != null)
+                            {
+                                <span class="badge bg-info">@Model.NivelActual.NombreNivel</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Sin asignar</span>
+                            }
+                        </p>
+                        <p><strong>Sección:</strong> 
+                            @if (Model.NivelActual != null)
+                            {
+                                <span class="badge bg-secondary">@Model.NivelActual.Seccion</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users"></i> Seleccionar Padres/Tutores
+                </h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="AsignarPadres" method="post">
+                    <input type="hidden" name="id" value="@Model.IdAlumno" />
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Importante:</strong> Seleccione al menos un padre o tutor para este alumno.
+                    </div>
+
+                    <div id="padres-container">
+                        <div class="row mb-3 padre-item">
+                            <div class="col-md-5">
+                                <label class="form-label">Padre/Tutor</label>
+                                <select name="idsPadres[]" class="form-select" required>
+                                    <option value="">Seleccione un padre/tutor</option>
+                                    @if (padres != null)
+                                    {
+                                        @foreach (var padre in padres)
+                                        {
+                                            <option value="@padre.IdPadre">@padre.NombreCompleto</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Tipo de Relación</label>
+                                <select name="tiposRelacion[]" class="form-select" required>
+                                    @if (tiposRelacion != null)
+                                    {
+                                        @foreach (var tipo in tiposRelacion)
+                                        {
+                                            <option value="@tipo">@tipo</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <div>
+                                    <button type="button" class="btn btn-success btn-sm" onclick="agregarPadre()">
+                                        <i class="fas fa-plus"></i> Agregar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Asignar Padres
+                        </button>
+                        <a asp-action="SinPadres" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Información
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>Tipos de Relación:</h6>
+                <ul class="list-unstyled">
+                    <li><span class="badge bg-primary">Padre</span> - Padre biológico</li>
+                    <li><span class="badge bg-success">Madre</span> - Madre biológica</li>
+                    <li><span class="badge bg-info">Tutor</span> - Tutor legal</li>
+                    <li><span class="badge bg-warning">Encargado</span> - Persona responsable</li>
+                </ul>
+
+                <hr>
+
+                <h6>Padres Actuales:</h6>
+                @if (Model.RelPadreAlumnos != null && Model.RelPadreAlumnos.Any())
+                {
+                    <ul class="list-unstyled">
+                        @foreach (var relacion in Model.RelPadreAlumnos)
+                        {
+                            <li>
+                                <span class="badge bg-secondary">@relacion.TipoRelacion</span>
+                                @relacion.Padre.NombreCompleto
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted">No tiene padres asignados</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function agregarPadre() {
+        const container = document.getElementById('padres-container');
+        const padreItem = container.querySelector('.padre-item');
+        const nuevoItem = padreItem.cloneNode(true);
+        
+        // Limpiar los valores del nuevo elemento
+        nuevoItem.querySelectorAll('select').forEach(select => {
+            select.value = '';
+        });
+        
+        // Cambiar el botón de "Agregar" a "Eliminar"
+        const boton = nuevoItem.querySelector('button');
+        boton.innerHTML = '<i class="fas fa-trash"></i> Eliminar';
+        boton.className = 'btn btn-danger btn-sm';
+        boton.onclick = function() { eliminarPadre(this); };
+        
+        container.appendChild(nuevoItem);
+    }
+    
+    function eliminarPadre(boton) {
+        const padreItem = boton.closest('.padre-item');
+        padreItem.remove();
+    }
+    
+    // Validación del formulario
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const selectsPadres = document.querySelectorAll('select[name="idsPadres[]"]');
+        let tieneSeleccion = false;
+        
+        selectsPadres.forEach(select => {
+            if (select.value !== '') {
+                tieneSeleccion = true;
+            }
+        });
+        
+        if (!tieneSeleccion) {
+            e.preventDefault();
+            alert('Debe seleccionar al menos un padre o tutor.');
+            return false;
+        }
+    });
+</script>

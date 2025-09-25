@@ -1,0 +1,123 @@
+@model IEnumerable<WebApplication1.Models.Padre>
+
+@{
+    ViewData["Title"] = "Gestión de Padres";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom animate-slideInDown">
+    <h1 class="h2 gradient-text"><i class="fas fa-users icon-animated"></i> Gestión de Padres</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Create" class="btn btn-primary btn-enhanced">
+                <i class="fas fa-plus icon-bounce"></i> Nuevo Padre
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card-enhanced animate-fadeInUp">
+    <div class="card-enhanced-header">
+        <h5 class="card-enhanced-title"><i class="fas fa-list icon-animated"></i> Lista de Padres</h5>
+    </div>
+    <div class="card-enhanced-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-enhanced table-animated">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user"></i> Nombre Completo</th>
+                            <th><i class="fas fa-id-card"></i> DUI</th>
+                            <th><i class="fas fa-phone"></i> Teléfono</th>
+                            <th><i class="fas fa-envelope"></i> Correo</th>
+                            <th><i class="fas fa-child"></i> Hijos</th>
+                            <th><i class="fas fa-calendar-plus"></i> Fecha Registro</th>
+                            <th><i class="fas fa-cogs"></i> Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="animate-fadeInUp">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle me-2" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <strong class="text-gradient">@item.NombreCompleto</strong>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <i class="fas fa-id-card me-1"></i>
+                                        @(item.DUI ?? "No especificado")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <i class="fas fa-phone me-1"></i>
+                                        @(item.Telefono ?? "No especificado")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <i class="fas fa-envelope me-1"></i>
+                                        @(item.Correo ?? "No especificado")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.RelPadreAlumnos != null && item.RelPadreAlumnos.Any())
+                                    {
+                                        <span class="badge badge-success-enhanced badge-animated">
+                                            <i class="fas fa-child me-1"></i>
+                                            @item.RelPadreAlumnos.Count() hijo(s)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-warning-enhanced badge-animated">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>
+                                            Sin hijos
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <i class="fas fa-calendar-plus me-1"></i>
+                                        @item.FechaRegistro.ToString("dd/MM/yyyy")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@item.IdPadre" class="btn btn-sm btn-outline-primary btn-hover" title="Ver detalles">
+                                            <i class="fas fa-eye icon-animated"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.IdPadre" class="btn btn-sm btn-outline-warning btn-hover" title="Editar">
+                                            <i class="fas fa-edit icon-animated"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.IdPadre" class="btn btn-sm btn-outline-danger btn-hover" title="Eliminar">
+                                            <i class="fas fa-trash icon-animated"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 animate-fadeInUp">
+                <div class="empty-state">
+                    <i class="fas fa-users fa-4x text-muted mb-4 floating-effect"></i>
+                    <h4 class="text-muted mb-3">No hay padres registrados</h4>
+                    <p class="text-muted mb-4">Comienza agregando el primer padre al sistema</p>
+                    <a asp-action="Create" class="btn btn-primary btn-enhanced">
+                        <i class="fas fa-plus icon-bounce"></i> Registrar Primer Padre
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

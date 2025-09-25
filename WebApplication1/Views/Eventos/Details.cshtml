@@ -1,0 +1,250 @@
+@model WebApplication1.Models.Evento
+
+@{
+    ViewData["Title"] = "Detalles del Evento";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-calendar-alt"></i> Detalles del Evento</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a la Lista
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.IdEvento" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Editar
+            </a>
+            <a asp-controller="Asistencias" asp-action="Registrar" asp-route-eventoId="@Model.IdEvento" class="btn btn-success">
+                <i class="fas fa-clipboard-check"></i> Registrar Asistencias
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-calendar-alt"></i> Información del Evento</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Nombre:</dt>
+                            <dd class="col-sm-8"><strong>@Model.NombreEvento</strong></dd>
+                            
+                            <dt class="col-sm-4">Fecha:</dt>
+                            <dd class="col-sm-8">@Model.Fecha.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("es-ES"))</dd>
+                            
+                            <dt class="col-sm-4">Hora:</dt>
+                            <dd class="col-sm-8">
+                                @if (Model.HoraInicio.HasValue && Model.HoraFin.HasValue)
+                                {
+                                    @Model.HoraInicio.Value.ToString(@"hh\:mm") <text> - </text> @Model.HoraFin.Value.ToString(@"hh\:mm")
+                                }
+                                else if (Model.HoraInicio.HasValue)
+                                {
+                                    @Model.HoraInicio.Value.ToString(@"hh\:mm") <text> en adelante</text>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Sin hora especificada</span>
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Lugar:</dt>
+                            <dd class="col-sm-8">@(Model.Lugar ?? "Por definir")</dd>
+                            
+                            <dt class="col-sm-4">Tipo:</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge bg-secondary">@Model.TipoEvento</span>
+                            </dd>
+                            
+                            <dt class="col-sm-4">Estado:</dt>
+                            <dd class="col-sm-8">
+                                @switch (Model.Estado)
+                                {
+                                    case "Programado":
+                                        <span class="badge bg-primary">@Model.Estado</span>
+                                        break;
+                                    case "En Curso":
+                                        <span class="badge bg-success">@Model.Estado</span>
+                                        break;
+                                    case "Finalizado":
+                                        <span class="badge bg-info">@Model.Estado</span>
+                                        break;
+                                    case "Cancelado":
+                                        <span class="badge bg-danger">@Model.Estado</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@Model.Estado</span>
+                                        break;
+                                }
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(Model.Descripcion))
+                {
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            <h6>Descripción:</h6>
+                            <p class="text-muted">@Model.Descripcion</p>
+                        </div>
+                    </div>
+                }
+                
+                <hr>
+                <div class="row">
+                    <div class="col-12">
+                        <dl class="row">
+                            <dt class="col-sm-2">Fecha Creación:</dt>
+                            <dd class="col-sm-10">@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-chart-bar"></i> Estadísticas</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Asistencias != null && Model.Asistencias.Any())
+                {
+                    var totalAsistencias = Model.Asistencias.Count();
+                    var presentes = Model.Asistencias.Count(a => a.Estado == "Presente");
+                    var ausentes = Model.Asistencias.Count(a => a.Estado == "Ausente");
+                    var justificados = Model.Asistencias.Count(a => a.Estado == "Justificado");
+                    var porcentajeAsistencia = totalAsistencias > 0 ? (double)presentes / totalAsistencias * 100 : 0;
+                    
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h4 class="card-title">@totalAsistencias</h4>
+                                    <small>Total Registros</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <h4 class="card-title">@porcentajeAsistencia.ToString("F1")%</h4>
+                                    <small>Asistencia</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6>Distribución:</h6>
+                        <div class="progress mb-2">
+                            <div class="progress-bar bg-success" style="width: @(totalAsistencias > 0 ? (double)presentes / totalAsistencias * 100 : 0)%"></div>
+                        </div>
+                        <small class="text-success"><i class="fas fa-check"></i> Presentes: @presentes</small>
+                        
+                        <div class="progress mb-2">
+                            <div class="progress-bar bg-danger" style="width: @(totalAsistencias > 0 ? (double)ausentes / totalAsistencias * 100 : 0)%"></div>
+                        </div>
+                        <small class="text-danger"><i class="fas fa-times"></i> Ausentes: @ausentes</small>
+                        
+                        @if (justificados > 0)
+                        {
+                            <div class="progress mb-2">
+                                <div class="progress-bar bg-warning" style="width: @(totalAsistencias > 0 ? (double)justificados / totalAsistencias * 100 : 0)%"></div>
+                            </div>
+                            <small class="text-warning"><i class="fas fa-exclamation"></i> Justificados: @justificados</small>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-3">
+                        <i class="fas fa-clipboard fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">No hay registros de asistencia</p>
+                        <a asp-controller="Asistencias" asp-action="Registrar" asp-route-eventoId="@Model.IdEvento" class="btn btn-sm btn-primary mt-2">
+                            <i class="fas fa-plus"></i> Registrar Asistencias
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Asistencias != null && Model.Asistencias.Any())
+{
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="fas fa-clipboard-check"></i> Lista de Asistencias</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Alumno</th>
+                                    <th>Carnet</th>
+                                    <th>Sección</th>
+                                    <th>Padre/Tutor</th>
+                                    <th>Tipo Relación</th>
+                                    <th>Estado</th>
+                                    <th>Observaciones</th>
+                                    <th>Fecha Registro</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var asistencia in Model.Asistencias.OrderBy(a => a.Alumno.NombreCompleto))
+                                {
+                                    <tr>
+                                        <td>@asistencia.Alumno.NombreCompleto</td>
+                                        <td><span class="badge bg-primary">@asistencia.Alumno.Carnet</span></td>
+                                        <td>@(asistencia.Alumno.NivelActual?.Seccion ?? "Sin asignar")</td>
+                                        <td>@asistencia.Padre.NombreCompleto</td>
+                                        <td>
+                                            @{
+                                                var relacion = asistencia.Padre.RelPadreAlumnos.FirstOrDefault(r => r.IdAlumno == asistencia.IdAlumno && r.IdPadre == asistencia.IdPadre);
+                                            }
+                                            @(relacion?.TipoRelacion ?? "No especificado")
+                                        </td>
+                                        <td>
+                                            @switch (asistencia.Estado)
+                                            {
+                                                case "Presente":
+                                                    <span class="badge bg-success">@asistencia.Estado</span>
+                                                    break;
+                                                case "Ausente":
+                                                    <span class="badge bg-danger">@asistencia.Estado</span>
+                                                    break;
+                                                case "Justificado":
+                                                    <span class="badge bg-warning">@asistencia.Estado</span>
+                                                    break;
+                                                default:
+                                                    <span class="badge bg-secondary">@asistencia.Estado</span>
+                                                    break;
+                                            }
+                                        </td>
+                                        <td>@(asistencia.Observaciones ?? "Sin observaciones")</td>
+                                        <td>@asistencia.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

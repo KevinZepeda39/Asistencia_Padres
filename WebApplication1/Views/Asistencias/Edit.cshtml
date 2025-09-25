@@ -1,0 +1,124 @@
+@model WebApplication1.Models.Asistencia
+
+@{
+    ViewData["Title"] = "Editar Asistencia";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="fas fa-clipboard-check"></i> Editar Asistencia</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a la Lista
+            </a>
+            <a asp-action="Details" asp-route-id="@Model.IdAsistencia" class="btn btn-info">
+                <i class="fas fa-eye"></i> Ver Detalles
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-clipboard-check"></i> Información de la Asistencia</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <input type="hidden" asp-for="IdAsistencia" />
+                    <input type="hidden" asp-for="IdEvento" />
+                    <input type="hidden" asp-for="IdPadre" />
+                    <input type="hidden" asp-for="IdAlumno" />
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Estado" class="form-label">Estado de Asistencia *</label>
+                            <select asp-for="Estado" class="form-select">
+                                <option value="Presente">Presente</option>
+                                <option value="Ausente">Ausente</option>
+                                <option value="Justificado">Justificado</option>
+                            </select>
+                            <span asp-validation-for="Estado" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label asp-for="Observaciones" class="form-label">Observaciones</label>
+                            <textarea asp-for="Observaciones" class="form-control" rows="3" placeholder="Observaciones sobre la asistencia"></textarea>
+                            <span asp-validation-for="Observaciones" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a asp-action="Details" asp-route-id="@Model.IdAsistencia" class="btn btn-secondary me-md-2">
+                                    <i class="fas fa-times"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Guardar Cambios
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="fas fa-info-circle"></i> Información</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-5">ID:</dt>
+                    <dd class="col-sm-7">@Model.IdAsistencia</dd>
+                    
+                    <dt class="col-sm-5">Fecha Registro:</dt>
+                    <dd class="col-sm-7">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+                </dl>
+                
+                <hr>
+                
+                <h6>Información del Evento:</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Evento:</strong> @Model.Evento.NombreEvento</li>
+                    <li><strong>Fecha:</strong> @Model.Evento.Fecha.ToString("dd/MM/yyyy")</li>
+                    @if (!string.IsNullOrEmpty(Model.Evento.Lugar))
+                    {
+                        <li><strong>Lugar:</strong> @Model.Evento.Lugar</li>
+                    }
+                </ul>
+                
+                <h6>Información del Alumno:</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Nombre:</strong> @Model.Alumno.NombreCompleto</li>
+                    <li><strong>Carnet:</strong> @Model.Alumno.Carnet</li>
+                </ul>
+                
+                <h6>Información del Padre/Tutor:</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Nombre:</strong> @Model.Padre.NombreCompleto</li>
+                </ul>
+                
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <small>
+                        <strong>Nota:</strong> Los cambios realizados se aplicarán inmediatamente. 
+                        Esto afectará los reportes y estadísticas del sistema.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
